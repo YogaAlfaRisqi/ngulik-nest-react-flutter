@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma" 
+
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// MODUL CATALOG (PRODUK)
+// ==========================================
+model Product {
+  id        String   @id @default(uuid())
+  sku       String   @unique
+  name      String
+  price     Float
+  status    String   @default("ACTIVE") // ACTIVE, ARCHIVED (Soft Delete)
+  createdAt DateTime @default(now())
+}
+
+// ==========================================
+// MODUL INVENTORY (STOK & LOG)
+// ==========================================
+model Stock {
+  id        String   @id @default(uuid())
+  productId String   @unique // Hubungan murni via teks string ID biasa
+  qty       Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model StockLog {
+  id        String   @id @default(uuid())
+  productId String
+  type      String   // IN, OUT
+  qty       Int
+  reference String   // Contoh: "ADJUSTMENT", "SALE-001"
+  createdAt DateTime @default(now())
+}
